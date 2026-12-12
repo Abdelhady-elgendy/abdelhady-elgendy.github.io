@@ -239,8 +239,18 @@
     const keep = (area, k, v) => {
       try { const s = window[area]; if (v === undefined) return JSON.parse(s.getItem(k) || "null"); s.setItem(k, JSON.stringify(v)); } catch { return null; }
     };
-    // a last push only moves forward: keep the later timestamp, the newer repo count
-    const later = (a, b) => (a && b ? { repos: b.repos, pushed: [a.pushed, b.pushed].filter(Boolean).sort().pop() } : a || b);
+    // what the page knew when it was committed: the fallback when GitHub refuses and nothing is remembered
+    const base = {};
+    els.forEach((el) => {
+      const k = el.dataset.gh, v = el.dataset.known;
+      if (k === "pushed" && v && !isNaN(Date.parse(v))) base.pushed = v;
+      if (k === "repos" && /^\d+$/.test(v || "")) base.repos = +v;
+    });
+    // a last push only moves forward: the latest timestamp wins; the repo count comes from the first answer that has one
+    const merge = (...ds) => ({
+      repos: ds.map((d) => d && d.repos).find((n) => n != null),
+      pushed: ds.map((d) => d && d.pushed).filter((t) => t && !isNaN(Date.parse(t))).sort((a, b) => Date.parse(a) - Date.parse(b)).pop(),
+    });
     const show = (d) => d && els.forEach((el) => {
       const k = el.dataset.gh;
       if (k === "pushed" && d.pushed) {
@@ -250,15 +260,15 @@
     });
     let last = keep("localStorage", "gh-last"), data = keep("sessionStorage", "gh");
     if (!data) {
-      show(last); // the last good answer, while GitHub is asked (it may refuse: 60 calls an hour per IP)
+      show(merge(last, base)); // the last good answer or the page's own, while GitHub is asked (it may refuse: 60 calls an hour per IP)
       try {
         const res = await fetch("https://api.github.com/users/notneedles/repos?per_page=100&sort=pushed");
         const r = res.ok ? await res.json() : null;
         if (Array.isArray(r)) keep("sessionStorage", "gh", data = { repos: r.length, pushed: r.map((x) => x.pushed_at).filter(Boolean).sort().pop() });
       } catch {}
     }
-    if (data) keep("localStorage", "gh-last", last = later(last, data));
-    show(last);
+    if (data) keep("localStorage", "gh-last", last = merge(data, last)); // remembered only from a live answer
+    show(merge(data, last, base));
   }
 
   htmx.onLoad(init);
