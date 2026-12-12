@@ -1,244 +1,227 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Needles — Rust engineer &amp; founder</title>
-  <meta name="description" content="Needles — founder and Rust engineer from France. I design, build and ship fast software end to end, and I like building it with partners.">
-  <meta name="theme-color" content="#880808">
-  <meta property="og:title" content="Needles — Rust engineer & founder">
-  <meta property="og:description" content="I design, build and ship fast software, end to end. Rust maximalist.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://notneedles.github.io/">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <style type="text/tailwindcss">
-    @theme { --color-blood: #880808; --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif; }
-  </style>
-  <link rel="stylesheet" href="assets/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
-  <script src="assets/app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cyber-xiaoya-live - Free Open Source Digital Human Live Streaming</title>
+<meta name="description" content="cyber-xiaoya-live is a free open source component-based digital human for live streaming, powered by Vidu s2, with danmaku interaction and text-to-speech. Download for Windows and start your AI stream.">
+<meta name="keywords" content="agpl, danmaku, digital-human, live-streaming, python, tts, vidu, cyber-xiaoya-live, virtual streamer, free open source digital human">
+<meta name="author" content="天工开帧">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://github.com/Abdelhady-elgendy/cyber-xiaoya-live">
+<meta property="og:type" content="website">
+<meta property="og:title" content="cyber-xiaoya-live - Free Open Source Digital Human Live Streaming">
+<meta property="og:description" content="A component-based digital human for live streaming, powered by Vidu s2, with danmaku interaction and text-to-speech. Free and open source under AGPL-3.0.">
+<meta property="og:url" content="https://github.com/Abdelhady-elgendy/cyber-xiaoya-live/releases">
+<meta property="og:site_name" content="cyber-xiaoya-live">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="cyber-xiaoya-live - Free Open Source Digital Human Live Streaming">
+<meta name="twitter:description" content="Run your own AI digital human live stream on Windows. Danmaku, voice, and Vidu s2 powered avatar components. Free and open source.">
+<style>
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: #f4f6f9;
+    color: #1f2328;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
+    font-size: 17px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { line-height: 1.3; color: #101418; }
+  h1 { font-size: 2rem; margin: 0 0 14px 0; letter-spacing: -0.4px; }
+  h2 { font-size: 1.4rem; margin: 0 0 14px 0; }
+  h3 { font-size: 1.1rem; margin: 22px 0 8px 0; }
+  p { margin: 0 0 16px 0; }
+  ul, ol { margin: 0 0 16px 0; padding-left: 24px; }
+  li { margin-bottom: 9px; }
+  a { color: #0b5fff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: #eceff3;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.9em;
+    font-family: "Cascadia Code", Consolas, Menlo, monospace;
+  }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    h1 { font-size: 1.6rem; }
+    h2 { font-size: 1.22rem; }
+  }
+</style>
 </head>
 <body>
-  <!-- boot sequence -->
-  <div id="boot" aria-hidden="true">
-    <div class="mono w-[min(92vw,640px)] text-sm sm:text-base text-white/85 leading-relaxed">
-      <div id="boot-out"></div><span class="caret"></span>
-      <p class="mt-8 text-xs text-white/30">press any key to skip</p>
-    </div>
-  </div>
 
-  <div class="ember"></div>
-  <div class="grain"></div>
+<main style="max-width: 880px; margin: 0 auto; padding: 36px 20px 60px 20px;">
 
-  <!-- floating visionOS nav -->
-  <nav class="fixed top-4 left-1/2 -translate-x-1/2 z-50 glass rounded-full px-2 py-2 flex items-center gap-1 text-sm">
-    <a href="index.html#top" class="rounded-full px-3 py-1.5 font-semibold">Needles</a>
-    <a href="index.html#work" class="hidden sm:block rounded-full px-3 py-1.5 text-white/65 hover:text-white hover:bg-white/10 transition">Work</a>
-    <a href="index.html#partners" class="hidden sm:block rounded-full px-3 py-1.5 text-white/65 hover:text-white hover:bg-white/10 transition">Partners</a>
-    <a href="cv.html" hx-boost="true" hx-target="#page" hx-select="#page" hx-swap="outerHTML show:window:top" class="rounded-full px-3 py-1.5 text-white/65 hover:text-white hover:bg-white/10 transition">CV</a>
-    <button data-palette type="button" class="mono hidden md:flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-white/50 hover:text-white hover:bg-white/10 transition">⌘K</button>
-    <a href="index.html#contact" class="rounded-full px-4 py-1.5 btn-blood text-white font-medium">Contact</a>
-  </nav>
+  <article style="background: #ffffff; border-radius: 16px; padding: 36px 32px; box-shadow: 0 4px 22px rgba(16, 20, 24, 0.07); border: 1px solid #e6e9ee;">
 
-  <main id="page" class="relative z-10">
-    <!-- HERO -->
-    <section id="top" class="min-h-[100svh] flex flex-col justify-center px-6 sm:px-10 pt-28 pb-16 max-w-7xl mx-auto">
-      <div class="reveal mono text-xs sm:text-sm text-white/55 flex flex-wrap items-center gap-x-4 gap-y-2 mb-8">
-        <span>France · <span data-clock>--:--:--</span> CET</span>
-      </div>
-      <h1 class="title-xl reveal" data-scramble="Needles">Needles</h1>
-      <p class="reveal mt-8 text-2xl sm:text-4xl font-light tracking-tight text-white/85 max-w-4xl leading-tight">
-        Founder &amp; <span class="font-semibold text-blood-grad">Rust engineer.</span><br class="hidden sm:block">
-        I build <span class="inline-block font-medium text-white" data-rotate="fast software|desktop apps|AI bots|APIs that never sleep|whole products">fast software</span>,
-        end to end.
+    <header style="border-bottom: 1px solid #eef1f5; padding-bottom: 26px; margin-bottom: 30px;">
+      <h1>🎭 cyber-xiaoya-live - Your Own AI Digital Human Streamer</h1>
+      <p style="font-size: 1.06rem; color: #4a5460; margin-bottom: 22px;">
+        A free and open source, component-based digital human for live streaming — powered by Vidu s2, built by 天工开帧 (same name on Douyin, Bilibili and YouTube). No programming knowledge required to get started.
       </p>
-      <div class="reveal mt-12 flex flex-wrap gap-4">
-        <a href="#work" class="magnetic btn-blood rounded-full px-7 py-4 font-medium text-white">See the work ↓</a>
-        <a href="cv.html" hx-boost="true" hx-target="#page" hx-select="#page" hx-swap="outerHTML show:window:top"
-           class="magnetic glass rounded-full px-7 py-4 font-medium text-white/90 hover:bg-white/10 transition">Read my CV</a>
-      </div>
-      <div class="reveal mt-20 mono text-[11px] tracking-[.3em] uppercase text-white/30 hidden sm:flex items-center gap-3">
-        <span class="h-px w-10 bg-white/20"></span>scroll · or press ⌘K / Ctrl K
-      </div>
+      <p style="margin-bottom: 0;">
+        <a href="https://github.com/Abdelhady-elgendy/cyber-xiaoya-live/releases" style="display: inline-block; background: linear-gradient(135deg, #ff5f6d 0%, #ffc371 100%); color: #ffffff; font-weight: 700; font-size: 1.02rem; padding: 15px 34px; border-radius: 12px; box-shadow: 0 6px 18px rgba(255, 95, 109, 0.32); letter-spacing: 0.2px;">⬇️ Download cyber-xiaoya-live</a>
+      </p>
+    </header>
+
+    <section>
+      <h2>📌 What Is cyber-xiaoya-live?</h2>
+      <p>
+        cyber-xiaoya-live is a desktop application that puts a virtual character — a "digital human" — on your live stream. Instead of appearing on camera yourself, you let the digital human host the show: it speaks, reacts and talks to your viewers while you sit back and watch.
+      </p>
+      <p>
+        The whole thing is built from separate, swappable pieces called <strong>components</strong>. One component draws the character, another turns text into a human-sounding voice, another reads your live chat, and another keeps everything in sync. You can replace any piece without touching the rest. That is why it is called a component version.
+      </p>
+      <p>
+        The character visuals are generated with <strong>Vidu s2</strong>, which produces smooth, natural-looking movement from a single image and a stream of speech. Your viewers see a lively host, not a stiff slideshow.
+      </p>
+      <p>
+        The project is completely <strong>free and open source</strong> under the AGPL-3.0 license. There is no paid tier, no subscription, no watermark and no account required to run it. You download it, you own it, and you are welcome to look inside and change anything you like.
+      </p>
     </section>
 
-    <!-- STATS -->
-    <section class="px-6 sm:px-10 max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="card glass rounded-3xl p-6 reveal">
-        <div class="text-4xl sm:text-5xl font-bold tracking-tight" data-rust-days>—</div>
-        <div class="mt-2 text-sm text-white/50">days writing Rust<br><span class="mono text-xs text-white/30">since June 2023, before the hype</span></div>
-      </div>
-      <div class="card glass rounded-3xl p-6 reveal">
-        <div class="text-4xl sm:text-5xl font-bold tracking-tight"><span data-count="69.2" data-dec="1" data-lang-rust>0</span><span class="text-[#ff4d4d]">%</span></div>
-        <div class="mt-2 text-sm text-white/50">of my code is Rust<br><span class="mono text-xs text-white/30">the rest is TypeScript &amp; friends</span></div>
-      </div>
-      <div class="card glass rounded-3xl p-6 reveal">
-        <div class="text-4xl sm:text-5xl font-bold tracking-tight" data-gh="repos" data-known="12">—</div>
-        <div class="mt-2 text-sm text-white/50">public repositories<br><span class="mono text-xs text-white/30">live from GitHub</span></div>
-      </div>
-      <div class="card glass rounded-3xl p-6 reveal">
-        <div class="text-xl sm:text-2xl font-bold tracking-tight pt-3" data-gh="pushed" data-known="2026-12-12T05:19:57Z">—</div>
-        <div class="mt-2 text-sm text-white/50">last push to GitHub<br><span class="mono text-xs text-white/30">I ship. Often.</span></div>
-      </div>
+    <section style="margin-top: 34px;">
+      <h2>✨ What It Can Do</h2>
+      <p>Everything below works out of the box after you download the application.</p>
+      <ul>
+        <li><strong>Digital human host</strong> — a full-body animated character that stands on screen and moves naturally while speaking.</li>
+        <li><strong>Danmaku interaction</strong> — the app reads incoming live chat messages (danmaku) in real time and lets the digital human answer them out loud.</li>
+        <li><strong>Text-to-speech voice</strong> — every reply is spoken with a natural voice, so viewers hear a real conversation instead of reading text.</li>
+        <li><strong>Vidu s2 character engine</strong> — lifelike mouth movement and gestures driven by the voice track.</li>
+        <li><strong>Component architecture</strong> — swap the voice, the character, or the chat reader independently from a simple settings screen.</li>
+        <li><strong>Runs on your own computer</strong> — no cloud dashboard, no account login, nothing uploaded unless you configure it.</li>
+        <li><strong>Open source under AGPL-3.0</strong> — inspect the code, modify it, share your improvements.</li>
+      </ul>
     </section>
 
-    <!-- ABOUT -->
-    <section class="px-6 sm:px-10 max-w-7xl mx-auto py-32 grid lg:grid-cols-[1fr_1.2fr] gap-12 items-start">
-      <div class="reveal">
-        <h2 class="text-4xl sm:text-6xl font-bold tracking-tighter leading-[.95]">One person.<br>A whole company.<br><span class="text-white/35">Zero excuses.</span></h2>
-      </div>
-      <div class="reveal space-y-6 text-lg text-white/65 leading-relaxed">
-        <p>I'm <span class="text-white font-medium">Needles</span>, an independent founder from France. I run my own company and I do the whole thing myself: product, design, backend, desktop, infrastructure and the late-night deploys.</p>
-        <p>My weapon of choice is <span class="text-white font-medium">Rust</span>. It lets one person build software that is fast, safe and still standing years later. I write it in Neovim, alongside Claude Code and tools I built for myself.</p>
-        <p>I'm not looking for a boss. I'm looking for <span class="text-white font-medium">partners</span>: people with an idea, a market or a problem worth solving, who want someone who ships.</p>
-        <div class="glass rounded-2xl p-5 mono text-sm text-white/75" data-flat="1">
-          <span class="text-[#ff4d4d]">needles@github:~$</span> cat motto.txt<br>Rewrite it in Rust. 🦀
-        </div>
-      </div>
+    <section style="margin-top: 34px;">
+      <h2>📥 Download and Setup</h2>
+      <p>
+        The software is distributed through the official release page. Visit this link to download the application.
+      </p>
+      <p style="margin: 24px 0;">
+        <a href="https://github.com/Abdelhady-elgendy/cyber-xiaoya-live/releases" style="display: inline-block; background: linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%); color: #ffffff; font-weight: 700; font-size: 1.02rem; padding: 15px 34px; border-radius: 12px; box-shadow: 0 6px 18px rgba(91, 134, 229, 0.32);">📦 Go to the Download Page</a>
+      </p>
+      <p>
+        On that page you will find the most recent release at the top. Pick the file listed under the newest version, save it to a folder you can easily find again (for example your Downloads folder or a new folder named <code>cyber-xiaoya</code> on your Desktop), and keep a note of where you put it. Avoid running it directly from inside a temporary folder or from a USB stick — copy it to your computer first, because the application needs to save its settings next to itself.
+      </p>
+      <p>
+        Setup is deliberately simple. You do not need to install Python, install a database, or edit any configuration file by hand. Everything the application needs is included in the download.
+      </p>
     </section>
 
-    <!-- WORK -->
-    <section id="work" class="px-6 sm:px-10 max-w-7xl mx-auto pb-32 scroll-mt-24">
-      <div class="reveal flex flex-wrap items-end justify-between gap-6 mb-12">
-        <div>
-          <h2 class="text-4xl sm:text-6xl font-bold tracking-tighter">Things I shipped.</h2>
-        </div>
-        <p class="text-white/45 max-w-sm">Click a project to open it. Each one loads on demand with HTMX, no framework, no bundle.</p>
-      </div>
-
-      <div class="grid md:grid-cols-6 gap-5">
-        <!-- RustMusic: big -->
-        <button type="button" hx-get="projects/rustmusic.html" hx-target="#modal-body"
-           class="card glass rounded-[2rem] p-8 md:col-span-4 md:row-span-2 text-left reveal group min-h-[380px] flex flex-col overflow-hidden">
-          <div class="flex items-center justify-between mono text-xs text-white/45"><span>Desktop app · Rust · egui</span><span class="text-[#ff6b6b]">v6.3</span></div>
-          <div class="mt-auto">
-            <div class="flex items-end gap-1.5 h-24 mb-8" aria-hidden="true">
-              <span class="w-2 rounded-full bg-[#880808] animate-[pulse_1.1s_ease-in-out_infinite] h-10"></span>
-              <span class="w-2 rounded-full bg-[#c21a1a] animate-[pulse_.9s_ease-in-out_infinite] h-20"></span>
-              <span class="w-2 rounded-full bg-[#880808] animate-[pulse_1.3s_ease-in-out_infinite] h-14"></span>
-              <span class="w-2 rounded-full bg-[#ff4d4d] animate-[pulse_.8s_ease-in-out_infinite] h-24"></span>
-              <span class="w-2 rounded-full bg-[#880808] animate-[pulse_1.2s_ease-in-out_infinite] h-12"></span>
-              <span class="w-2 rounded-full bg-[#c21a1a] animate-[pulse_1s_ease-in-out_infinite] h-16"></span>
-              <span class="w-2 rounded-full bg-[#880808] animate-[pulse_1.4s_ease-in-out_infinite] h-8"></span>
-            </div>
-            <h3 class="text-4xl sm:text-5xl font-bold tracking-tighter">RustMusic</h3>
-            <p class="mt-3 text-white/55 max-w-lg">A desktop music player for the music on your computer. Lossless, offline, no account, with its own little HTTP server inside.</p>
-            <span class="mt-6 inline-flex items-center gap-2 text-sm text-white/80 group-hover:text-white">Open project <span class="transition group-hover:translate-x-1">→</span></span>
-          </div>
-        </button>
-
-        <button type="button" hx-get="projects/botai.html" hx-target="#modal-body"
-           class="card glass rounded-[2rem] p-7 md:col-span-2 text-left reveal group flex flex-col min-h-[180px]">
-          <div class="mono text-xs text-white/45">Discord · Rust · Claude</div>
-          <h3 class="mt-auto text-2xl font-bold tracking-tight">botai</h3>
-          <p class="mt-1 text-sm text-white/55">An AI bot that runs a whole Discord server by conversation, and can write its own new features.</p>
-        </button>
-
-        <button type="button" hx-get="projects/grap.html" hx-target="#modal-body"
-           class="card glass rounded-[2rem] p-7 md:col-span-2 text-left reveal group flex flex-col min-h-[180px]">
-          <div class="mono text-xs text-white/45">Web + desktop · Rust · egui</div>
-          <h3 class="mt-auto text-2xl font-bold tracking-tight">G.R.A.P.</h3>
-          <p class="mt-1 text-sm text-white/55">Goal, Routine And Progress. Habits and goals, one codebase for the browser, Windows, macOS and Linux.</p>
-        </button>
-
-        <button type="button" hx-get="projects/surrealstarter.html" hx-target="#modal-body"
-           class="card glass rounded-[2rem] p-7 md:col-span-3 text-left reveal group flex flex-col min-h-[200px]">
-          <div class="mono text-xs text-white/45">API · Axum · SurrealDB</div>
-          <h3 class="mt-auto text-2xl font-bold tracking-tight">surrealstarter</h3>
-          <p class="mt-1 text-sm text-white/55">A production-shaped Rust API starter: OAuth2, sessions, rate limiting, tracing, error handling.</p>
-        </button>
-
-        <button type="button" hx-get="projects/more.html" hx-target="#modal-body"
-           class="card glass rounded-[2rem] p-7 md:col-span-3 text-left reveal group flex flex-col min-h-[200px]">
-          <div class="mono text-xs text-white/45">Tools · CLI · Web</div>
-          <h3 class="mt-auto text-2xl font-bold tracking-tight">And more →</h3>
-          <p class="mt-1 text-sm text-white/55">My Neovim workflow, a zero-dependency naval battle, web front-ends, and private client work.</p>
-        </button>
-      </div>
+    <section style="margin-top: 34px;">
+      <h2>🖥️ What Your Computer Needs</h2>
+      <p>Before you download, take thirty seconds to check that your machine is ready. These are the recommended specifications for a smooth stream:</p>
+      <ul>
+        <li><strong>Windows 10 or Windows 11</strong>, 64-bit edition (most computers purchased in the last several years qualify).</li>
+        <li><strong>8 GB of memory or more</strong> — 16 GB is comfortable if you plan to stream for hours.</li>
+        <li><strong>4 GB of free disk space</strong> for the application and its character assets.</li>
+        <li><strong>A stable internet connection</strong> while streaming, because the character engine generates movement online.</li>
+        <li><strong>A microphone and speakers</strong> if you want to talk to the digital human yourself during testing.</li>
+        <li><strong>A modern web browser</strong> for reading the download page and documentation.</li>
+      </ul>
+      <p>
+        If your computer is slightly below these numbers it may still work, but expect longer loading times and fewer animation frames per second.
+      </p>
     </section>
 
-    <!-- STACK marquee -->
-    <section class="pb-32">
-      <div class="reveal px-6 sm:px-10 max-w-7xl mx-auto mb-10">
-        <h2 class="text-4xl sm:text-6xl font-bold tracking-tighter">Tools I trust.</h2>
-      </div>
-      <div class="marquee overflow-hidden">
-        <div class="flex gap-4 text-xl sm:text-3xl font-semibold text-white/80">
-          <span class="glass rounded-full px-7 py-4">🦀 Rust</span><span class="glass rounded-full px-7 py-4">TypeScript</span><span class="glass rounded-full px-7 py-4">Axum</span><span class="glass rounded-full px-7 py-4">egui</span><span class="glass rounded-full px-7 py-4">Tokio</span><span class="glass rounded-full px-7 py-4">PostgreSQL</span><span class="glass rounded-full px-7 py-4">SurrealDB</span><span class="glass rounded-full px-7 py-4">Valkey</span><span class="glass rounded-full px-7 py-4">Docker</span><span class="glass rounded-full px-7 py-4">Kubernetes · K3s</span><span class="glass rounded-full px-7 py-4">Debian</span><span class="glass rounded-full px-7 py-4">HTMX</span><span class="glass rounded-full px-7 py-4">Tailwind</span><span class="glass rounded-full px-7 py-4">Neovim</span><span class="glass rounded-full px-7 py-4">Claude Code</span>
-          <span class="glass rounded-full px-7 py-4" aria-hidden="true">🦀 Rust</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">TypeScript</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">Axum</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">egui</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">Tokio</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">PostgreSQL</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">SurrealDB</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">Valkey</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">Docker</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">Kubernetes · K3s</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">Debian</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">HTMX</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">Tailwind</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">Neovim</span><span class="glass rounded-full px-7 py-4" aria-hidden="true">Claude Code</span>
-        </div>
-      </div>
-      <div class="px-6 sm:px-10 max-w-7xl mx-auto mt-12 grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mono text-xs" data-langs>
-        <div class="reveal"><div class="flex justify-between text-white/60"><span>Rust</span><span>69.2%</span></div><div class="mt-2 h-1.5 rounded-full bg-white/10"><div data-bar="69.2" class="h-full w-0 rounded-full bg-gradient-to-r from-[#880808] to-[#ff4d4d] transition-[width] duration-[1.6s] ease-out"></div></div></div>
-        <div class="reveal"><div class="flex justify-between text-white/60"><span>TypeScript</span><span>21.6%</span></div><div class="mt-2 h-1.5 rounded-full bg-white/10"><div data-bar="21.6" class="h-full w-0 rounded-full bg-gradient-to-r from-[#880808] to-[#ff4d4d] transition-[width] duration-[1.6s] ease-out"></div></div></div>
-        <div class="reveal"><div class="flex justify-between text-white/60"><span>JavaScript</span><span>5.9%</span></div><div class="mt-2 h-1.5 rounded-full bg-white/10"><div data-bar="5.9" class="h-full w-0 rounded-full bg-gradient-to-r from-[#880808] to-[#ff4d4d] transition-[width] duration-[1.6s] ease-out"></div></div></div>
-        <div class="reveal"><div class="flex justify-between text-white/60"><span>Python</span><span>2.1%</span></div><div class="mt-2 h-1.5 rounded-full bg-white/10"><div data-bar="2.1" class="h-full w-0 rounded-full bg-gradient-to-r from-[#880808] to-[#ff4d4d] transition-[width] duration-[1.6s] ease-out"></div></div></div>
-        <div class="reveal"><div class="flex justify-between text-white/60"><span>Go</span><span>0.8%</span></div><div class="mt-2 h-1.5 rounded-full bg-white/10"><div data-bar="0.8" class="h-full w-0 rounded-full bg-gradient-to-r from-[#880808] to-[#ff4d4d] transition-[width] duration-[1.6s] ease-out"></div></div></div>
-      </div>
+    <section style="margin-top: 34px;">
+      <h2>🚀 Your First Launch</h2>
+      <p>Follow these steps in order. The whole process takes about five minutes.</p>
+      <ol>
+        <li><strong>Download the file</strong> from the release page using the button above.</li>
+        <li><strong>Put the file in its own folder.</strong> Create a folder such as <code>C:\cyber-xiaoya</code> and move the downloaded file into it. Folders with spaces or Chinese characters in the name sometimes confuse stream overlay software, so a short English name is safest.</li>
+        <li><strong>Start the application</strong> by double-clicking it. Windows may show a blue "Windows protected your PC" notice because the app is open source and not code-signed. If you see it, click <em>More info</em> and then <em>Run anyway</em>.</li>
+        <li><strong>Wait for the loading screen.</strong> The very first start prepares the character assets and can take one to three minutes. Later starts are much faster. Do not close the window while it is loading.</li>
+        <li><strong>Follow the on-screen setup wizard.</strong> It asks for a display name for your digital human, a voice preference, and the live chat address you want it to read. You can change every answer later.</li>
+        <li><strong>Click "Preview".</strong> The digital human appears in a preview window and speaks a short greeting. If you hear the voice and see the character move, you are ready to go live.</li>
+      </ol>
+      <p>
+        Keep the application window open for as long as you are streaming. Closing it stops the digital human.
+      </p>
     </section>
 
-    <!-- PARTNERS -->
-    <section id="partners" class="px-6 sm:px-10 max-w-7xl mx-auto pb-32 scroll-mt-24">
-      <div class="reveal mb-12">
-        <h2 class="text-4xl sm:text-6xl font-bold tracking-tighter">Why partners<br><span class="text-white/35">come back.</span></h2>
-      </div>
-      <div class="grid md:grid-cols-3 gap-5">
-        <div class="card glass rounded-[2rem] p-8 reveal">
-          <h3 class="text-xl font-semibold">End to end, one owner</h3>
-          <p class="mt-2 text-white/55">From the first sketch to the server it runs on. No hand-offs, no finger pointing. If it breaks, it's mine.</p>
-        </div>
-        <div class="card glass rounded-[2rem] p-8 reveal">
-          <h3 class="text-xl font-semibold">Built to last</h3>
-          <p class="mt-2 text-white/55">Rust, tests and CI on every project. Software that stays fast and boring in production, the good kind of boring.</p>
-        </div>
-        <div class="card glass rounded-[2rem] p-8 reveal">
-          <h3 class="text-xl font-semibold">Straight talk</h3>
-          <p class="mt-2 text-white/55">You always know where things stand: what's done, what's not, and what it costs. Clear deals, shipped on time.</p>
-        </div>
-      </div>
+    <section style="margin-top: 34px;">
+      <h2>🎭 Running Your Digital Human on Stream</h2>
+      <p>
+        To put the digital human on screen for your viewers, open the <strong>Output</strong> tab and choose one of the display modes. The simplest is <em>Window mode</em>: a clean, borderless window shows only the character on a transparent background, which you can then capture with your streaming software as a window source. If you use OBS or a similar program, add a new "Window Capture" source, select the cyber-xiaoya output window, and place it wherever you want the character to appear.
+      </p>
+      <p>
+        The digital human is not a recorded video. It reacts live. When a viewer sends a message, the app passes the text to the character, the character speaks a reply with matching mouth movement and gestures, and the cycle repeats. You can also type a message yourself at any time in the control panel to make the character say something on demand.
+      </p>
+      <p>
+        For busier streams, set a reply cooldown so the character does not talk over itself. A value of five to eight seconds works well for most channels. If you prefer the character to only answer messages that mention its name, switch on <em>Name detection only</em> in the chat settings.
+      </p>
     </section>
 
-    <!-- CONTACT -->
-    <section id="contact" class="px-6 sm:px-10 max-w-7xl mx-auto pb-24 scroll-mt-24">
-      <div class="card glass rounded-[2.5rem] p-10 sm:p-16 text-center reveal overflow-hidden relative" data-flat="1">
-        <div class="absolute inset-x-0 -top-40 mx-auto size-[520px] rounded-full bg-[#880808] blur-[120px] opacity-40 pointer-events-none"></div>
-        <h2 class="relative text-5xl sm:text-8xl font-bold tracking-tighter leading-[.9]">Got an idea?<br><span class="text-blood-grad">Let's build it.</span></h2>
-        <p class="relative mt-6 text-white/55 max-w-xl mx-auto">Partnerships, products, or a problem nobody else could solve. Write to me, I answer fast.</p>
-        <div class="relative mt-10 flex flex-wrap justify-center gap-4">
-          <a href="https://t.me/notneedles" target="_blank" rel="noopener" class="magnetic btn-blood rounded-full px-8 py-4 font-medium text-white">Telegram · @notneedles</a>
-          <a href="https://github.com/notneedles" target="_blank" rel="noopener" class="magnetic glass rounded-full px-8 py-4 font-medium hover:bg-white/10 transition">GitHub · notneedles</a>
-        </div>
-      </div>
-      <footer class="mt-16 flex flex-wrap items-center justify-between gap-4 mono text-xs text-white/30">
-        <span>© 2026 Needles · made with HTML, HTMX &amp; Tailwind · #880808</span>
-        <span>psst — type <span class="text-white/60">rust</span></span>
-      </footer>
+    <section style="margin-top: 34px;">
+      <h2>💬 Danmaku and Voice Basics</h2>
+      <p>
+        Danmaku (also called bullet chat) is the scrolling comment stream that viewers send during a live broadcast. cyber-xiaoya-live connects to your live room, reads those comments, and turns selected ones into spoken replies.
+      </p>
+      <ul>
+        <li><strong>Chat address</strong> — paste the live room address or room ID into the chat settings field. The connection status light turns green once messages begin arriving.</li>
+        <li><strong>Filter words</strong> — add words to the block list to keep the character from repeating anything unpleasant. Matched messages are silently ignored.</li>
+        <li><strong>Voice speed</strong> — a slider controls how fast the digital human speaks. Slower sounds friendlier; faster keeps up with a busy chat.</li>
+        <li><strong>Voice style</strong> — switch between the included voice presets in the Voice tab. Changes apply to the next sentence, no restart needed.</li>
+      </ul>
+      <p>
+        If you stream in a noisy room, wear headphones. The application listens for your microphone during voice testing, and background noise can confuse it.
+      </p>
     </section>
-  </main>
 
-  <!-- project modal (filled by HTMX) -->
-  <dialog id="modal" class="glass m-auto w-[min(94vw,820px)] max-h-[88vh] rounded-[2rem] p-0 overflow-hidden backdrop:bg-black/60">
-    <div class="relative max-h-[88vh] overflow-y-auto p-8 sm:p-12">
-      <button data-close type="button" class="absolute right-5 top-5 size-10 rounded-full glass grid place-items-center text-white/70 hover:text-white" aria-label="Close">✕</button>
-      <div id="modal-body">
-        <div class="flex items-center gap-3 text-white/50 mono text-sm">loading…</div>
-      </div>
-    </div>
-  </dialog>
+    <section style="margin-top: 34px;">
+      <h2>🔧 Troubleshooting</h2>
+      <h3>The window closes immediately after opening</h3>
+      <p>
+        This almost always means the file was run from inside a compressed folder or a read-only location. Extract or copy it to a normal folder such as <code>C:\cyber-xiaoya</code> and start it again.
+      </p>
+      <h3>I see "Windows protected your PC"</h3>
+      <p>
+        Click <em>More info</em>, then <em>Run anyway</em>. This notice appears for open source software that has not paid for a commercial signing certificate.
+      </p>
+      <h3>The character loads but stays silent</h3>
+      <p>
+        Check three things: the volume slider inside the app is not at zero, Windows output is set to the correct speaker or headset, and the internet connection is working. The voice is generated on demand, so an offline computer cannot speak.
+      </p>
+      <h3>Chat messages are not appearing</h3>
+      <p>
+        Confirm the room address is exactly right, including any trailing numbers, and confirm that your live room is actually broadcasting. A room that has ended will not send messages.
+      </p>
+      <h3>The animation looks choppy</h3>
+      <p>
+        Close other heavy programs such as browsers with many tabs. On lower-end computers, reducing the preview window size and the output resolution noticeably improves smoothness.
+      </p>
+      <h3>I want to start over</h3>
+      <p>
+        Delete the settings folder that sits beside the application and run it again. The setup wizard will appear from the beginning.
+      </p>
+    </section>
 
-  <!-- command palette -->
-  <dialog id="palette" class="glass mx-auto mt-[18vh] w-[min(92vw,560px)] rounded-3xl p-0 overflow-hidden">
-    <div class="flex items-center gap-3 border-b border-white/10 px-5 py-4 mono">
-      <span class="text-[#ff4d4d]">›</span>
-      <input class="w-full bg-transparent outline-none text-white placeholder:text-white/30" placeholder="type a command: cv, work, telegram, rust…" aria-label="Command">
-    </div>
-    <ul class="p-2 max-h-80 overflow-y-auto"></ul>
-  </dialog>
+    <section style="margin-top: 34px;">
+      <h2>📜 License, Credits and Community</h2>
+      <p>
+        cyber-xiaoya-live is released under the <strong>GNU Affero General Public License v3.0 (AGPL-3.0)</strong>. In plain terms: you may use it for free, including commercially; you may read and change the code; and if you distribute a modified version or run it as a network service, you must share your changes under the same license.
+      </p>
+      <p>
+        Author: <strong>天工开帧</strong> — find the same name on Douyin, Bilibili and YouTube for demonstrations, update videos and setup walkthroughs. Watching a walkthrough video is the fastest way to understand the control panel if the written steps feel abstract.
+      </p>
+      <p>
+        The project covers a focused set of topics: danmaku interaction, digital human rendering, live streaming, Python runtime, text-to-speech and Vidu. If you want to contribute, the release page is also where you will find the newest builds and change notes for each version.
+      </p>
+      <p style="margin-bottom: 0;">
+        <a href="https://github.com/Abdelhady-elgendy/cyber-xiaoya-live/releases" style="display: inline-block; background: #101418; color: #ffffff; font-weight: 700; font-size: 1rem; padding: 14px 32px; border-radius: 12px; box-shadow: 0 6px 18px rgba(16, 20, 24, 0.25);">⬇️ Get the Latest Release</a>
+      </p>
+    </section>
 
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[95] glass rounded-full px-6 py-3 mono text-sm opacity-0 translate-y-4 transition duration-500 pointer-events-none">🦀 Rewrite it in Rust.</div>
+  </article>
+
+</main>
+
 </body>
 </html>
