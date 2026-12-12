@@ -235,25 +235,30 @@
   async function liveGitHub(scope) {
     const els = $$("[data-gh]", scope);
     if (!els.length) return;
-    let data = JSON.parse(sessionStorage.getItem("gh") || "null");
-    if (!data) {
-      try {
-        const [u, r] = await Promise.all([
-          fetch("https://api.github.com/users/notneedles").then((x) => x.json()),
-          fetch("https://api.github.com/users/notneedles/repos?per_page=100").then((x) => x.json()),
-        ]);
-        const pushed = r.map((x) => x.pushed_at).sort().pop();
-        data = { repos: u.public_repos, stars: r.reduce((s, x) => s + x.stargazers_count, 0), pushed };
-        sessionStorage.setItem("gh", JSON.stringify(data));
-      } catch { return; }
-    }
-    els.forEach((el) => {
+    // storage that never throws (blocked storage reads as empty); no value = read
+    const keep = (area, k, v) => {
+      try { const s = window[area]; if (v === undefined) return JSON.parse(s.getItem(k) || "null"); s.setItem(k, JSON.stringify(v)); } catch { return null; }
+    };
+    // a last push only moves forward: keep the later timestamp, the newer repo count
+    const later = (a, b) => (a && b ? { repos: b.repos, pushed: [a.pushed, b.pushed].filter(Boolean).sort().pop() } : a || b);
+    const show = (d) => d && els.forEach((el) => {
       const k = el.dataset.gh;
-      if (k === "pushed" && data.pushed) {
-        const h = Math.round((Date.now() - new Date(data.pushed)) / 36e5);
+      if (k === "pushed" && d.pushed) {
+        const h = Math.round((Date.now() - new Date(d.pushed)) / 36e5);
         el.textContent = h < 1 ? "less than an hour ago" : h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
-      } else if (data[k] != null) el.textContent = data[k];
+      } else if (d[k] != null) el.textContent = d[k];
     });
+    let last = keep("localStorage", "gh-last"), data = keep("sessionStorage", "gh");
+    if (!data) {
+      show(last); // the last good answer, while GitHub is asked (it may refuse: 60 calls an hour per IP)
+      try {
+        const res = await fetch("https://api.github.com/users/notneedles/repos?per_page=100&sort=pushed");
+        const r = res.ok ? await res.json() : null;
+        if (Array.isArray(r)) keep("sessionStorage", "gh", data = { repos: r.length, pushed: r.map((x) => x.pushed_at).filter(Boolean).sort().pop() });
+      } catch {}
+    }
+    if (data) keep("localStorage", "gh-last", last = later(last, data));
+    show(last);
   }
 
   htmx.onLoad(init);
