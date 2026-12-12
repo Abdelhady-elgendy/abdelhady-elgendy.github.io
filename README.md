@@ -1,0 +1,11 @@
+# notneedles.github.io
+
+My portfolio and CV: **https://notneedles.github.io**
+
+Static site, no build step: HTML, [HTMX](https://htmx.org) and [Tailwind CSS](https://tailwindcss.com), hosted on GitHub Pages. Brand colour `#880808`.
+
+- `index.html`: portfolio (project details are loaded on demand with HTMX from `projects/`)
+- `cv.html`: CV, with a print stylesheet so "Download PDF" gives a clean A4 page
+- `assets/`: styles and interactions
+
+Tips: press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> for the command palette. Type `rust` anywhere.

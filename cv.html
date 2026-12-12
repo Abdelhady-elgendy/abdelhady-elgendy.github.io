@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CV — Needles</title>
+  <meta name="description" content="Needles — founder and Rust engineer from France. I design, build and ship fast software end to end, and I like building it with partners.">
+  <meta name="theme-color" content="#880808">
+  <meta property="og:title" content="Needles — Rust engineer & founder">
+  <meta property="og:description" content="I design, build and ship fast software, end to end. Rust maximalist.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://notneedles.github.io/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme { --color-blood: #880808; --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif; }
+  </style>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <canvas id="field"></canvas>
+  <div class="aurora"><i></i><i></i><i></i></div>
+  <div class="grain"></div>
+  <div class="spot"></div>
+
+  <!-- floating visionOS nav -->
+  <nav class="fixed top-4 left-1/2 -translate-x-1/2 z-50 glass rounded-full px-2 py-2 flex items-center gap-1 text-sm">
+    <a href="index.html#top" class="flex items-center gap-2 rounded-full pl-2 pr-3 py-1.5 font-semibold">
+      <span class="size-2.5 rounded-full bg-[#ff3b3b] pulse"></span>Needles
+    </a>
+    <a href="index.html#work" class="hidden sm:block rounded-full px-3 py-1.5 text-white/65 hover:text-white hover:bg-white/10 transition">Work</a>
+    <a href="index.html#partners" class="hidden sm:block rounded-full px-3 py-1.5 text-white/65 hover:text-white hover:bg-white/10 transition">Partners</a>
+    <a href="cv.html" hx-boost="true" hx-target="#page" hx-select="#page" hx-swap="outerHTML show:window:top" class="rounded-full px-3 py-1.5 text-white/65 hover:text-white hover:bg-white/10 transition">CV</a>
+    <button data-palette type="button" class="mono hidden md:flex items-center gap-1 rounded-full px-3 py-1.5 text-xs text-white/50 hover:text-white hover:bg-white/10 transition">⌘K</button>
+    <a href="index.html#contact" class="rounded-full px-4 py-1.5 btn-blood text-white font-medium">Contact</a>
+  </nav>
+
+    <main id="page" class="relative z-10 px-4 sm:px-8 pt-28 pb-24">
+    <div class="no-print sheet mx-auto mb-6 flex flex-wrap items-center justify-between gap-3 reveal">
+      <a href="index.html" class="glass rounded-full px-5 py-2.5 text-sm text-white/75 hover:text-white transition">← Portfolio</a>
+      <button type="button" onclick="print()" class="magnetic btn-blood rounded-full px-6 py-2.5 text-sm font-medium text-white">Download PDF ↓</button>
+    </div>
+
+    <article class="sheet glass mx-auto rounded-[2rem] p-8 sm:p-14 reveal">
+      <!-- header -->
+      <header class="flex flex-wrap items-end justify-between gap-6 border-b border-white/10 pb-8">
+        <div>
+          <h1 class="text-6xl sm:text-7xl font-extrabold tracking-tighter text-blood-grad">Needles</h1>
+          <p class="mt-2 text-xl text-white/80 font-light">Founder · Rust Software Engineer</p>
+        </div>
+        <ul class="mono text-sm text-white/60 space-y-1 sm:text-right">
+          <li>France · remote</li>
+          <li><a class="hover:text-white" href="https://t.me/notneedles">t.me/notneedles</a></li>
+          <li><a class="hover:text-white" href="https://github.com/notneedles">github.com/notneedles</a></li>
+          <li><a class="hover:text-white" href="https://notneedles.github.io">notneedles.github.io</a></li>
+        </ul>
+      </header>
+
+      <div class="grid md:grid-cols-[1.6fr_1fr] gap-10 pt-8">
+        <div class="space-y-10">
+          <section>
+            <h2 class="cv-h">Profile</h2>
+            <p class="mt-3 text-white/70 leading-relaxed">Independent founder running a company and building all of its software end to end: product, design, backend, desktop apps, infrastructure and operations. Writing Rust since June 2023, before the AI era. Looking for partners with ideas, markets and problems worth solving.</p>
+          </section>
+
+          <section>
+            <h2 class="cv-h">Experience</h2>
+            <div class="mt-4 space-y-6">
+              <div>
+                <div class="flex flex-wrap justify-between gap-2"><h3 class="font-semibold text-white">Founder &amp; Lead Engineer — own company</h3><span class="mono text-xs text-white/45">2022 — present</span></div>
+                <ul class="mt-2 space-y-1.5 text-sm text-white/65 list-disc pl-5 marker:text-[#c21a1a]">
+                  <li>Designs, builds and runs every product of the company alone, from idea to production.</li>
+                  <li>E-commerce platforms and private admin panels; automation tools and Discord bots for online sellers.</li>
+                  <li>Self-hosted infrastructure on Debian with Docker and Kubernetes (K3s), CI/CD on GitHub Actions.</li>
+                </ul>
+              </div>
+              <div>
+                <div class="flex flex-wrap justify-between gap-2"><h3 class="font-semibold text-white">Open-source &amp; products</h3><span class="mono text-xs text-white/45">2023 — present</span></div>
+                <ul class="mt-2 space-y-1.5 text-sm text-white/65 list-disc pl-5 marker:text-[#c21a1a]">
+                  <li><span class="text-white accent">RustMusic</span> — desktop music player in Rust/egui with a built-in HTTP server, media keys, automatic updates and Discord presence (v6.3).</li>
+                  <li><span class="text-white accent">botai</span> — Discord administration bot in Rust (Poise + Claude): moderation, tickets, automation, and self-updates built, tested and deployed with automatic rollback.</li>
+                  <li><span class="text-white accent">G.R.A.P.</span> — habit and goal tracker running in the browser and on Windows, macOS and Linux from one Rust codebase, with local SQLite storage.</li>
+                  <li><span class="text-white accent">surrealstarter</span> — Rust API starter on Axum + SurrealDB: OAuth2, sessions, rate limiting, tracing.</li>
+                </ul>
+              </div>
+              <div>
+                <div class="flex flex-wrap justify-between gap-2"><h3 class="font-semibold text-white">Web development</h3><span class="mono text-xs text-white/45">2022 — 2023</span></div>
+                <ul class="mt-2 space-y-1.5 text-sm text-white/65 list-disc pl-5 marker:text-[#c21a1a]">
+                  <li>E-commerce sites and web apps with React, Express and Sass; a Go + Cassandra NoSQL application.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="space-y-10">
+          <section>
+            <h2 class="cv-h">Languages</h2>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li class="flex justify-between"><span class="text-white">Rust</span><span class="mono text-white/45">expert</span></li>
+              <li class="flex justify-between"><span class="text-white">TypeScript / JavaScript</span><span class="mono text-white/45">advanced</span></li>
+              <li class="flex justify-between"><span class="text-white">HTML · CSS · Bash</span><span class="mono text-white/45">advanced</span></li>
+              <li class="flex justify-between"><span class="text-white">Python · Go</span><span class="mono text-white/45">working</span></li>
+            </ul>
+          </section>
+          <section>
+            <h2 class="cv-h">Stack</h2>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs">
+              <span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">Axum</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">Tokio</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">egui</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">Poise</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">Node.js · Bun</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">React</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">HTMX</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">Tailwind</span>
+            </div>
+          </section>
+          <section>
+            <h2 class="cv-h">Data</h2>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs">
+              <span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">PostgreSQL</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">SurrealDB</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">SQLite</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">Valkey</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">Zstandard</span>
+            </div>
+          </section>
+          <section>
+            <h2 class="cv-h">Infrastructure</h2>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs">
+              <span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">Docker</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">Kubernetes · K3s</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">containerd</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">Debian / Linux</span><span class="chip rounded-full bg-white/8 border border-white/10 px-3 py-1">GitHub Actions</span>
+            </div>
+          </section>
+          <section>
+            <h2 class="cv-h">Tools</h2>
+            <p class="mt-3 text-sm text-white/65">Neovim, Claude Code, Git, and custom tools of my own.</p>
+          </section>
+          <section>
+            <h2 class="cv-h">Spoken</h2>
+            <ul class="mt-3 space-y-2 text-sm">
+              <li class="flex justify-between"><span class="text-white">French</span><span class="mono text-white/45">native</span></li>
+              <li class="flex justify-between"><span class="text-white">English</span><span class="mono text-white/45">professional</span></li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="mt-10 border-t border-white/10 pt-6 mono text-xs text-white/40 flex flex-wrap justify-between gap-2">
+        <span>Rewrite it in Rust. 🦀</span><span class="accent">#880808</span>
+      </footer>
+    </article>
+  </main>
+
+  <!-- project modal (filled by HTMX) -->
+  <dialog id="modal" class="glass m-auto w-[min(94vw,820px)] max-h-[88vh] rounded-[2rem] p-0 overflow-hidden backdrop:bg-black/60">
+    <div class="relative max-h-[88vh] overflow-y-auto p-8 sm:p-12">
+      <button data-close type="button" class="absolute right-5 top-5 size-10 rounded-full glass grid place-items-center text-white/70 hover:text-white" aria-label="Close">✕</button>
+      <div id="modal-body">
+        <div class="flex items-center gap-3 text-white/50 mono text-sm"><span class="size-2 rounded-full bg-[#ff3b3b] pulse"></span>loading…</div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- command palette -->
+  <dialog id="palette" class="glass mx-auto mt-[18vh] w-[min(92vw,560px)] rounded-3xl p-0 overflow-hidden">
+    <div class="flex items-center gap-3 border-b border-white/10 px-5 py-4 mono">
+      <span class="text-[#ff4d4d]">›</span>
+      <input class="w-full bg-transparent outline-none text-white placeholder:text-white/30" placeholder="type a command: cv, work, telegram, rust…" aria-label="Command">
+    </div>
+    <ul class="p-2 max-h-80 overflow-y-auto"></ul>
+  </dialog>
+
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[95] glass rounded-full px-6 py-3 mono text-sm opacity-0 translate-y-4 transition duration-500 pointer-events-none">🦀 Rewrite it in Rust.</div>
+</body>
+</html>

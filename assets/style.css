@@ -1,0 +1,151 @@
+/* Needles — portfolio. Brand colour: #880808 */
+:root {
+  --blood: #880808;
+  --blood-hi: #c21a1a;
+  --blood-glow: rgba(136, 8, 8, 0.55);
+  --ink: #050303;
+  --glass: rgba(255, 255, 255, 0.045);
+  --glass-hi: rgba(255, 255, 255, 0.09);
+  --line: rgba(255, 255, 255, 0.09);
+  --mx: 50vw;
+  --my: 30vh;
+}
+
+html { scroll-behavior: smooth; background: var(--ink); }
+body {
+  background: var(--ink);
+  color: #f4eeee;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+::selection { background: var(--blood); color: #fff; }
+
+/* ---------- backdrop ---------- */
+#field { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.aurora { position: fixed; inset: -20%; z-index: 0; pointer-events: none; filter: blur(90px); opacity: .75; }
+.aurora i {
+  position: absolute; border-radius: 50%; display: block;
+  background: radial-gradient(circle, var(--blood) 0%, transparent 65%);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(1) { width: 55vmax; height: 55vmax; left: 5%; top: -10%; }
+.aurora i:nth-child(2) { width: 40vmax; height: 40vmax; right: 0; top: 30%; animation-duration: 34s; opacity: .7; }
+.aurora i:nth-child(3) { width: 35vmax; height: 35vmax; left: 30%; bottom: -15%; animation-duration: 40s; opacity: .5;
+  background: radial-gradient(circle, #3a0303 0%, transparent 65%); }
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6vw, 4vh) scale(1.12); }
+  100% { transform: translate(-5vw, -3vh) scale(.95); }
+}
+.grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.spot { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(600px circle at var(--mx) var(--my), rgba(194, 26, 26, .13), transparent 60%); }
+
+/* ---------- visionOS glass ---------- */
+.glass {
+  background: linear-gradient(160deg, var(--glass-hi), var(--glass) 40%, rgba(255,255,255,.02));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), inset 0 -1px 0 rgba(0,0,0,.4), 0 30px 80px -30px rgba(0,0,0,.8);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+}
+.card { position: relative; transform-style: preserve-3d; transition: transform .25s cubic-bezier(.2,.8,.2,1), border-color .3s; will-change: transform; }
+.card::before { /* spotlight border */
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: radial-gradient(400px circle at var(--cx, 50%) var(--cy, 50%), rgba(255,70,70,.8), transparent 45%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity .3s;
+}
+.card:hover::before { opacity: 1; }
+.card::after { /* inner glow */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(500px circle at var(--cx, 50%) var(--cy, 50%), rgba(136,8,8,.18), transparent 50%);
+  opacity: 0; transition: opacity .3s;
+}
+.card:hover::after { opacity: 1; }
+
+/* ---------- type ---------- */
+.mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.title-xl {
+  font-size: clamp(4.5rem, 17vw, 15rem); line-height: .82; letter-spacing: -.065em; font-weight: 800;
+  background: linear-gradient(180deg, #fff 0%, #f3d6d6 45%, #b31313 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 20px 60px rgba(136,8,8,.45));
+}
+.text-blood-grad { background: linear-gradient(90deg, #ff4d4d, var(--blood) 60%, #ff8080);
+  background-size: 200% auto; animation: shine 6s linear infinite;
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes shine { to { background-position: 200% center; } }
+
+/* ---------- reveal on scroll ---------- */
+.reveal { opacity: 0; transform: translateY(40px) scale(.98); filter: blur(8px);
+  transition: opacity 1s cubic-bezier(.2,.8,.2,1), transform 1s cubic-bezier(.2,.8,.2,1), filter 1s; }
+.reveal.in { opacity: 1; transform: none; filter: none; }
+
+/* ---------- marquee ---------- */
+.marquee { mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.marquee > div { animation: slide 38s linear infinite; width: max-content; }
+.marquee:hover > div { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* ---------- buttons ---------- */
+.btn-blood {
+  background: radial-gradient(120% 120% at 30% 0%, #c21a1a 0%, var(--blood) 55%, #4a0404 100%);
+  box-shadow: 0 0 0 1px rgba(255,120,120,.25) inset, 0 12px 40px -8px var(--blood-glow), 0 0 80px -20px var(--blood);
+  transition: transform .2s, box-shadow .3s;
+}
+.btn-blood:hover { box-shadow: 0 0 0 1px rgba(255,150,150,.4) inset, 0 16px 50px -6px var(--blood-glow), 0 0 120px -10px var(--blood); }
+
+/* ---------- boot intro ---------- */
+#boot { position: fixed; inset: 0; z-index: 100; background: var(--ink); display: grid; place-items: center;
+  transition: opacity .8s ease, filter .8s ease, transform .8s ease; }
+#boot.done { opacity: 0; filter: blur(20px); transform: scale(1.08); pointer-events: none; }
+.caret { display: inline-block; width: .6em; height: 1.1em; background: var(--blood-hi); vertical-align: -0.15em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---------- modal / palette ---------- */
+dialog { color: inherit; }
+dialog::backdrop { background: rgba(5,3,3,.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+dialog[open] { animation: pop .45s cubic-bezier(.2,.9,.2,1.15); }
+@keyframes pop { from { opacity: 0; transform: translateY(24px) scale(.94); filter: blur(6px); } }
+.htmx-request .loader { display: flex; }
+.loader { display: none; }
+
+/* ---------- live dot ---------- */
+.pulse { position: relative; }
+.pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #ff3b3b; animation: ping 1.8s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
+
+/* crabs easter egg */
+.crab { position: fixed; top: -60px; z-index: 90; font-size: 2.2rem; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(115vh) rotate(540deg); } }
+
+/* htmx boosted page swap */
+.htmx-swapping main { opacity: 0; filter: blur(6px); transition: opacity .25s, filter .25s; }
+
+/* ---------- CV sheet ---------- */
+.sheet { max-width: 900px; }
+.cv-h { font-size: .7rem; letter-spacing: .28em; text-transform: uppercase; color: #ff6b6b; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; filter: none; }
+}
+
+/* ---------- print: the CV becomes a clean white PDF ---------- */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  .no-print, #field, .aurora, .grain, .spot, #boot, nav, footer, dialog { display: none !important; }
+  main { padding: 0 !important; }
+  .sheet { max-width: none; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important;
+    box-shadow: none !important; backdrop-filter: none !important; color: #111 !important; }
+  .sheet * { color: #222 !important; border-color: #e5d5d5 !important; }
+  .sheet .cv-h, .sheet .accent { color: #880808 !important; }
+  .sheet .chip { background: #f7eded !important; }
+  .sheet h1 { color: #880808 !important; -webkit-text-fill-color: #880808 !important; filter: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; filter: none !important; }
+  a { text-decoration: none; }
+}
