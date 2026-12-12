@@ -7,5 +7,6 @@ Static site, no build step: HTML, [HTMX](https://htmx.org) and [Tailwind CSS](ht
 - `index.html`: portfolio (project details are loaded on demand with HTMX from `projects/`)
 - `cv.html`: CV, with a print stylesheet so "Download PDF" gives a clean A4 page
 - `assets/`: styles and interactions
+- Background: a tally, one needle for every day of Rust since June 2023, drawn on a canvas (`assets/app.js`)
 
 Tips: press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> for the command palette. Type `rust` anywhere.

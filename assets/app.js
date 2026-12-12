@@ -1,72 +1,122 @@
-/* Needles — portfolio interactions. No build step, no framework: HTMX + vanilla JS. */
+/* Needles — portfolio interactions. No build step, no framework: HTMX + vanilla JS.
+   Background: the tally, one thin needle for every day of Rust since June 2023. */
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(pointer: fine)").matches;
-  const root = document.documentElement;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   htmx.config.globalViewTransitions = true;
   htmx.config.scrollIntoViewOnBoost = false;
 
-  /* ---------- pointer spotlight ---------- */
-  const mouse = { x: innerWidth / 2, y: innerHeight / 3, on: false };
-  addEventListener("pointermove", (e) => {
-    mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
-    root.style.setProperty("--mx", e.clientX + "px");
-    root.style.setProperty("--my", e.clientY + "px");
-  }, { passive: true });
-  addEventListener("pointerleave", () => (mouse.on = false));
+  /* ---------- the tally: one needle for every day of Rust since 1 June 2023, today's is lit ---------- */
+  const since = new Date("2023-06-01T00:00:00+02:00");
+  const rustDays = () => Math.max(1, Math.floor((Date.now() - since) / 864e5));
+  const mouse = { x: -1e4, y: -1e4, on: false };
 
-  /* ---------- particle constellation ---------- */
-  const cv = $("#field");
-  if (cv && !reduce) {
+  const tally = (() => {
+    const cv = $("#tally");
+    if (!cv || !cv.getContext) return { start() {}, sweep() {}, sync() {}, poke() {} };
     const ctx = cv.getContext("2d");
-    let W, H, dpr, pts = [];
-    const resize = () => {
+    const live = fine && !reduce, R = 190, SWEEP = 1400, FADE = 700;
+    const wrap = (d) => d - Math.PI * Math.round(d / Math.PI); // a needle is a line: shortest turn, within ±90°
+    const hash = (i, s) => { let h = Math.imul(i + 1, 374761393) ^ Math.imul(s + 1, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    let W = 0, H = 0, dpr = 1, n = 0, nd = [], raf = 0, started = false, sw = null;
+
+    const build = () => {
+      n = rustDays();
       dpr = Math.min(devicePixelRatio || 1, 2);
-      W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
-      cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
-      const n = Math.min(110, Math.floor((innerWidth * innerHeight) / 14000));
-      pts = Array.from({ length: n }, () => ({
-        x: Math.random() * W, y: Math.random() * H,
-        vx: (Math.random() - .5) * .25 * dpr, vy: (Math.random() - .5) * .25 * dpr,
-        r: (Math.random() * 1.4 + .4) * dpr,
-      }));
+      W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      const cols = Math.max(1, Math.round(Math.sqrt(n * W / H))), rows = Math.ceil(n / cols);
+      const cw = W / cols, ch = H / rows, base = Math.min(26, Math.max(9, Math.min(cw, ch) * .58));
+      nd = Array.from({ length: n }, (_, i) => {
+        const rest = (hash(i, 3) - .5) * .32;
+        return { x: (i % cols + .5 + (hash(i, 1) - .5) * .24) * cw, y: ((i / cols | 0) + .5 + (hash(i, 2) - .5) * .24) * ch,
+          rest, a: rest, b: 0, len: base * (.85 + hash(i, 4) * .25) * (i === n - 1 ? 1.25 : 1), al: (n > 1 ? .2 + .28 * i / (n - 1) : .48) * (W < 640 ? .75 : 1) };
+      });
+      kick();
     };
-    resize(); addEventListener("resize", resize);
-    const link = 130;
-    const tick = () => {
-      ctx.clearRect(0, 0, W, H);
-      const mx = mouse.x * dpr, my = mouse.y * dpr;
-      for (const p of pts) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > W) p.vx *= -1;
-        if (p.y < 0 || p.y > H) p.vy *= -1;
-        if (mouse.on) {
-          const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy);
-          if (d < 140 * dpr) { p.x += dx / d * 1.2; p.y += dy / d * 1.2; }
-        }
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7);
-        ctx.fillStyle = "rgba(255,90,90,.75)"; ctx.fill();
-      }
-      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
-        const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < link * dpr) {
-          ctx.strokeStyle = `rgba(194,26,26,${(1 - d / (link * dpr)) * .35})`;
-          ctx.lineWidth = dpr * .7; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+
+    const line = (o) => {
+      const s = Math.sin(o.a) * o.len / 2, c = Math.cos(o.a) * o.len / 2;
+      ctx.beginPath(); ctx.moveTo(o.x - s, o.y + c); ctx.lineTo(o.x + s, o.y - c); ctx.stroke();
+    };
+    // ease one needle toward the pointer (or back to rest); true while it is still moving
+    const aim = (o) => {
+      let ta = o.rest, tb = 0;
+      if (live && mouse.on) {
+        const dx = mouse.x - o.x, dy = mouse.y - o.y;
+        if (dx < R && dx > -R && dy < R && dy > -R) {
+          const d = Math.hypot(dx, dy);
+          if (d < R) { const w = (1 - d / R) ** 2; ta = o.rest + w * wrap(Math.atan2(dx, -dy) - o.rest); tb = w * .45; }
         }
       }
-      requestAnimationFrame(tick);
+      const da = wrap(ta - o.a);
+      o.a += da * .12; o.b += (tb - o.b) * .12;
+      return Math.abs(da) > .002 || Math.abs(tb - o.b) > .003;
     };
-    tick();
-  }
+
+    const draw = (t) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      const st = sw ? t - sw.t0 : 0;
+      if (sw && st > SWEEP + FADE) sw = null;
+      let busy = !!sw;
+      const shown = sw && sw.intro ? Math.min(n, Math.floor(st / SWEEP * n)) : n; // intro: the count climbs to today
+      ctx.lineCap = "round"; ctx.lineWidth = 1.1; ctx.strokeStyle = "rgb(194,26,26)";
+      for (let i = 0; i < shown && i < n - 1; i++) {
+        const o = nd[i];
+        if (aim(o)) busy = true;
+        let boost = 0;
+        if (sw) { const dt = st - i / n * SWEEP; if (dt >= 0 && dt < FADE) boost = (1 - dt / FADE) * .8; }
+        ctx.globalAlpha = Math.min(1, o.al + o.b + boost);
+        ctx.lineWidth = 1.1 + boost;
+        line(o);
+      }
+      if (shown >= n) {
+        const o = nd[n - 1];
+        if (aim(o)) busy = true;
+        ctx.globalAlpha = 1; ctx.strokeStyle = "#ff4d4d"; ctx.lineWidth = 1.6;
+        ctx.shadowBlur = 12 * dpr; ctx.shadowColor = "rgba(255,60,60,.9)";
+        line(o);
+        ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+      }
+      ctx.globalAlpha = 1;
+      return busy;
+    };
+
+    const frame = (t) => { raf = 0; if (!document.hidden && draw(t)) raf = requestAnimationFrame(frame); };
+    function kick() { if (!raf && started && !document.hidden) raf = requestAnimationFrame(frame); }
+    const sweep = (intro) => {
+      if (reduce || (!started && !intro)) return;
+      if (sw && sw.intro && performance.now() - sw.t0 < SWEEP) return; // let the intro finish counting
+      sw = { t0: performance.now(), intro: !!intro }; kick();
+    };
+    const start = () => { if (started) return; started = true; reduce ? kick() : sweep(true); };
+
+    let rt = 0;
+    addEventListener("resize", () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => {
+        const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight;
+        if (!fine && w === W && Math.abs(h - H) < 150) return; // touch address bar showing/hiding
+        build();
+      }, 150);
+    });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
+    build();
+    return { start, sweep: () => sweep(false), sync: () => { if (rustDays() !== n) build(); }, poke: () => { if (live) kick(); } };
+  })();
+
+  addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; tally.poke(); }, { passive: true });
+  document.addEventListener("pointerout", (e) => { if (!e.relatedTarget) { mouse.on = false; tally.poke(); } });
+  addEventListener("blur", () => { mouse.on = false; tally.poke(); });
 
   /* ---------- boot intro (once per visit) ---------- */
   const boot = $("#boot");
   if (boot) {
-    const finish = () => { boot.classList.add("done"); sessionStorage.setItem("booted", "1"); setTimeout(() => boot.remove(), 900); };
-    if (sessionStorage.getItem("booted") || reduce) boot.remove();
+    const finish = () => { boot.classList.add("done"); sessionStorage.setItem("booted", "1"); setTimeout(() => boot.remove(), 900); tally.start(); };
+    if (sessionStorage.getItem("booted") || reduce) { boot.remove(); setTimeout(tally.start, 300); }
     else {
       const out = $("#boot-out");
       const lines = [
@@ -90,7 +140,7 @@
       boot.addEventListener("click", finish);
       addEventListener("keydown", finish, { once: true });
     }
-  }
+  } else setTimeout(tally.start, 300);
 
   /* ---------- per-content init (runs on first load and after every HTMX swap) ---------- */
   const io = new IntersectionObserver((es) => es.forEach((e) => {
@@ -167,14 +217,17 @@
       ob.observe(el);
     });
 
+    // hovering the "days writing Rust" card sends a light through the tally
+    $$("[data-rust-days]", scope).forEach((el) => el.closest(".card")?.addEventListener("pointerenter", () => tally.sweep()));
+
     liveGitHub(scope);
   };
 
   /* ---------- live data ---------- */
-  const since = new Date("2023-06-01T00:00:00+02:00");
   const clock = () => {
-    const now = new Date();
-    $$("[data-rust-days]").forEach((el) => (el.textContent = Math.floor((now - since) / 864e5).toLocaleString("en")));
+    const now = new Date(), days = rustDays();
+    $$("[data-rust-days]").forEach((el) => (el.textContent = days.toLocaleString("en")));
+    tally.sync(); // midnight: one more needle
     $$("[data-clock]").forEach((el) => (el.textContent = now.toLocaleTimeString("en-GB", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit", second: "2-digit" })));
   };
   setInterval(clock, 1000);
@@ -227,6 +280,7 @@
     { k: "contact", d: "Get in touch", run: () => go("index.html", "#contact") },
     { k: "telegram", d: "Message @notneedles", run: () => open("https://t.me/notneedles", "_blank") },
     { k: "github", d: "github.com/notneedles", run: () => open("https://github.com/notneedles", "_blank") },
+    { k: "tally", d: "Count the days: one needle each", run: () => tally.sweep() },
     { k: "rust", d: "Rewrite it in Rust", run: () => crabs() },
   ];
   const go = (page, hash = "") => {
