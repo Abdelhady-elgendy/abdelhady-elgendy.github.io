@@ -198,14 +198,14 @@
       b.addEventListener("pointerleave", () => (b.style.transform = ""));
     });
 
-    // count-up numbers
+    // count-up numbers (the target is read on every frame: it may change while counting)
     $$("[data-count]", scope).forEach((el) => {
-      const target = +el.dataset.count, dec = +(el.dataset.dec || 0);
+      const dec = +(el.dataset.dec || 0);
       const ob = new IntersectionObserver(([e]) => {
         if (!e.isIntersecting) return; ob.disconnect();
         const t0 = performance.now(), dur = 1600;
-        const f = (t) => { const p = Math.min(1, (t - t0) / dur), v = target * (1 - Math.pow(1 - p, 4));
-          el.textContent = v.toFixed(dec); if (p < 1) requestAnimationFrame(f); };
+        const f = (t) => { const p = Math.min(1, (t - t0) / dur), v = +el.dataset.count * (1 - Math.pow(1 - p, 4));
+          el.textContent = v.toFixed(dec); if (p < 1) requestAnimationFrame(f); else el.counted = true; };
         requestAnimationFrame(f);
       });
       ob.observe(el);
@@ -221,6 +221,7 @@
     $$("[data-rust-days]", scope).forEach((el) => el.closest(".card")?.addEventListener("pointerenter", () => tally.sweep()));
 
     liveGitHub(scope);
+    langStats(scope);
   };
 
   /* ---------- live data ---------- */
@@ -269,6 +270,45 @@
     }
     if (data) keep("localStorage", "gh-last", last = merge(data, last)); // remembered only from a live answer
     show(merge(data, last, base));
+  }
+
+  // language percentages from the profile README (rewritten daily there); the values typed into the page are the fallback
+  async function langStats(scope) {
+    const card = $("[data-lang-rust]", scope), grid = $("[data-langs]", scope);
+    if (!card && !grid) return;
+    const keep = (v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem("langs") || "null"); sessionStorage.setItem("langs", JSON.stringify(v)); } catch { return null; } };
+    const ok = (rows) => Array.isArray(rows) && rows.length > 0 && rows.every((r) => r && typeof r.name === "string" && r.name && Number.isFinite(r.pct) && r.pct >= 0 && r.pct <= 100)
+      && rows.reduce((s, r) => s + r.pct, 0) <= 100.5 ? rows : null;
+    const parse = (txt) => {
+      const lines = txt.split(/\r?\n/), at = lines.findIndex((l) => l.trim() === "needles@github:~$ cat languages.txt"), rows = [];
+      if (at < 0) return null;
+      for (const l of lines.slice(at + 1)) {
+        if (!l.trim()) break;
+        const m = l.match(/^\s*(\S.*?)\s+(\d+(?:\.\d+)?)%/);
+        if (!m) return null;
+        rows.push({ name: m[1], pct: +m[2] });
+      }
+      return ok(rows);
+    };
+    let rows = ok(keep());
+    if (!rows) {
+      try {
+        const res = await fetch("https://raw.githubusercontent.com/notneedles/notneedles/main/README.md");
+        rows = res.ok ? parse(await res.text()) : null;
+      } catch {}
+      if (!rows) return;
+      keep(rows);
+    }
+    const rust = rows.find((r) => r.name === "Rust");
+    if (card && rust) { card.dataset.count = rust.pct.toFixed(1); if (card.counted) card.textContent = rust.pct.toFixed(1); }
+    if (grid) [...grid.children].forEach((row, i) => {
+      const r = rows[i];
+      if (!r) { row.style.display = "none"; return; }
+      const [name, pct] = $$("span", row), bar = $("[data-bar]", row);
+      if (name) name.textContent = r.name;
+      if (pct) pct.textContent = r.pct.toFixed(1) + "%";
+      if (bar) { bar.dataset.bar = r.pct; if (bar.style.width) bar.style.width = r.pct + "%"; } // already grown: go straight to the new width
+    });
   }
 
   htmx.onLoad(init);
