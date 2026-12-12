@@ -20,7 +20,6 @@ body {
 ::selection { background: var(--blood); color: #fff; }
 
 /* ---------- backdrop ---------- */
-#tally { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
 .ember { position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background: radial-gradient(80vmax 55vmax at 50% -12%, rgba(136,8,8,.42), transparent 62%),
     radial-gradient(60vmax 45vmax at 100% 105%, rgba(90,5,5,.28), transparent 60%); }
@@ -117,7 +116,7 @@ dialog[open] { animation: pop .45s cubic-bezier(.2,.9,.2,1.15); }
 @media print {
   @page { size: A4; margin: 12mm; }
   html, body { background: #fff !important; color: #111 !important; }
-  .no-print, #tally, .ember, .grain, #boot, nav, footer, dialog { display: none !important; }
+  .no-print, .ember, .grain, #boot, nav, footer, dialog { display: none !important; }
   main { padding: 0 !important; }
   .sheet { max-width: none; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important;
     box-shadow: none !important; backdrop-filter: none !important; color: #111 !important; }
